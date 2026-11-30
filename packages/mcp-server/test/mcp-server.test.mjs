@@ -36,9 +36,14 @@ async function agentChrome(t) {
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'mcp-chrome-'));
   const port = await freePort();
   const child = spawn(chromeBinary(), ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${profile}`,
-    `--remote-debugging-port=${port}`, '--remote-debugging-address=127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+    `--remote-debugging-port=${port}`, '--remote-debugging-address=127.0.0.1', 'about:blank'], { stdio: 'ignore', detached: true });
   const exited = new Promise((resolve) => child.once('exit', resolve));
-  t.after(async () => { child.kill('SIGKILL'); await exited; await fs.rm(profile, { recursive: true, force: true }); });
+  t.after(async () => {
+    // Chrome's helper processes share its process group; stop them all before removing the profile.
+    try { process.kill(-child.pid, 'SIGKILL'); } catch { /* already gone */ }
+    await exited;
+    await fs.rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  });
   const endpoint = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 100; i++) {
     try { const response = await fetch(`${endpoint}/json/version`); if (response.ok) return endpoint; } catch { /* starting */ }

@@ -7,5 +7,5 @@
   "engines": { "node": ">=22" },
   "bin": { "agent-ssh": "bin/agent-ssh.mjs" },
   "exports": { ".": "./src/index.mjs" },
-  "scripts": { "test": "node --test" }
+  "scripts": { "test": "node --test --test-timeout=60000" }
 }

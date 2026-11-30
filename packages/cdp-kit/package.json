@@ -16,7 +16,7 @@
     "./profile": "./src/profile.mjs"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test --test-timeout=60000"
   },
   "dependencies": {
     "ws": "^8.18.3"
