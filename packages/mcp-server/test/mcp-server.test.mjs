@@ -36,7 +36,9 @@ async function agentChrome(t) {
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'mcp-chrome-'));
   const port = await freePort();
   const child = spawn(chromeBinary(), ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${profile}`,
-    `--remote-debugging-port=${port}`, '--remote-debugging-address=127.0.0.1', 'about:blank'], { stdio: 'ignore', detached: true });
+    `--remote-debugging-port=${port}`, '--remote-debugging-address=127.0.0.1', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
+  let log = '';
+  child.stderr.on('data', (chunk) => { log = (log + chunk).slice(-4000); });
   const exited = new Promise((resolve) => child.once('exit', resolve));
   t.after(async () => {
     // Chrome's helper processes share its process group; stop them all before removing the profile.
@@ -45,11 +47,12 @@ async function agentChrome(t) {
     await fs.rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   });
   const endpoint = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 300; i++) {
     try { const response = await fetch(`${endpoint}/json/version`); if (response.ok) return endpoint; } catch { /* starting */ }
+    if (child.exitCode !== null) break;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error('Chromium did not start.');
+  throw new Error(`Chromium did not start (exit ${child.exitCode}). stderr:\n${log}`);
 }
 
 async function site(t) {
