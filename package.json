@@ -1,13 +1,12 @@
 {
   "name": "chrome-agent",
   "version": "0.1.0",
-  "description": "An isolated foreground Chrome CDP session over Tailscale Serve",
+  "description": "Tools that let a remote agent use your own Mac, browser and servers over Tailscale",
   "type": "module",
   "private": true,
   "engines": { "node": ">=22" },
+  "workspaces": ["packages/*"],
   "bin": { "cdp-kit": "bin/cdp-kit.mjs" },
-  "exports": { ".": "./src/connect.mjs" },
-  "scripts": { "test": "node --test" },
-  "dependencies": { "ws": "^8.18.3" },
+  "scripts": { "test": "npm test --workspaces --if-present" },
   "devDependencies": { "playwright": "^1.56.1" }
 }

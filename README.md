@@ -16,6 +16,16 @@ Mac 能访问的 Web 应用
 
 本仓库提供连接工具与 Agent 接入说明，不是 Grok 或 Muse 的官方插件。Agent 环境必须允许运行 Node.js、安装依赖，以及连接 tailnet。它不会改变平台的浏览器策略，也不用于绕过管理员限制。
 
+## 仓库结构
+
+本仓库是 npm workspaces monorepo。每个包解决搭建流程中的一步，可以单独使用：
+
+| 包 | 状态 | 用途 |
+| --- | --- | --- |
+| [`packages/cdp-kit`](packages/cdp-kit) | 可用 | 启动独立 Chrome，经 Tailscale 暴露 CDP，远程探测和连接 |
+
+后续计划加入的包见 [路线图](docs/roadmap.md)。根目录的 `node bin/cdp-kit.mjs` 保持可用，转发到 `packages/cdp-kit`。
+
 ## 当前范围
 
 - 为单个 Agent 启动独立 Chrome，保留专用资料目录，避免混用日常浏览器数据。
@@ -94,5 +104,7 @@ Chrome 重启后浏览器路径会变化。每次连接重新发现，不要把�
 npm ci
 npm test
 ```
+
+`npm test` 依次运行每个包的测试。只测一个包时用 `npm test -w @chrome-agent/cdp-kit`。
 
 自动化测试与真实 Mac、tailnet 验证的边界见 [验证记录](docs/verification.md)。设计选择见 [架构说明](docs/design.md)。

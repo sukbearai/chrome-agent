@@ -1,0 +1,12 @@
+{
+  "name": "@chrome-agent/cdp-kit",
+  "version": "0.1.0",
+  "description": "An isolated foreground Chrome CDP session over Tailscale Serve",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "bin": { "cdp-kit": "bin/cdp-kit.mjs" },
+  "exports": { ".": "./src/connect.mjs" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "ws": "^8.18.3" }
+}
