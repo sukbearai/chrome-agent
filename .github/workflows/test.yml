@@ -20,4 +20,9 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      # mcp-server tests drive a real headless Chromium over CDP.
+      - run: npx playwright install --with-deps chromium
+        if: runner.os == 'Linux'
+      - run: npx playwright install chromium
+        if: runner.os == 'macOS'
       - run: npm test

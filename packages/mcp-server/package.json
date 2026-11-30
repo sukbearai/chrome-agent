@@ -1,0 +1,18 @@
+{
+  "name": "@chrome-agent/mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server exposing the agent Chrome (CDP over Tailscale) and SSH to any MCP client",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "bin": { "chrome-agent-mcp": "bin/chrome-agent-mcp.mjs" },
+  "exports": { ".": "./src/server.mjs" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "@chrome-agent/agent-ssh": "0.1.0",
+    "@chrome-agent/cdp-kit": "0.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright-core": "^1.56.1",
+    "zod": "^4.6.7"
+  }
+}
