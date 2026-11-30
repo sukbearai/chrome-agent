@@ -1,0 +1,11 @@
+{
+  "name": "@chrome-agent/agent-ssh",
+  "version": "0.1.0",
+  "description": "Unattended SSH for remote agents: run commands, verified uploads and downloads, jump hosts, password from env",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "bin": { "agent-ssh": "bin/agent-ssh.mjs" },
+  "exports": { ".": "./src/index.mjs" },
+  "scripts": { "test": "node --test" }
+}

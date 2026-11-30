@@ -24,6 +24,7 @@ Mac 能访问的 Web 应用
 | --- | --- | --- |
 | [`packages/cdp-kit`](packages/cdp-kit) | 可用 | 启动独立 Chrome，经 Tailscale 暴露 CDP，远程探测和连接 |
 | [`packages/mac-host`](packages/mac-host) | 可用 | 用 launchd 常驻独立 Chrome 和 noVNC，只发布到 tailnet；`doctor` 一键自检 |
+| [`packages/agent-ssh`](packages/agent-ssh) | 可用 | Agent 端无人值守 SSH：执行命令、带校验的上传下载、跳板机、从环境变量读密码 |
 
 后续计划加入的包见 [路线图](docs/roadmap.md)。根目录的 `node bin/cdp-kit.mjs` 保持可用，转发到 `packages/cdp-kit`。
 
