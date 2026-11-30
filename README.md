@@ -26,6 +26,7 @@ Mac 能访问的 Web 应用
 | [`packages/mac-host`](packages/mac-host) | 可用 | 用 launchd 常驻独立 Chrome 和 noVNC，只发布到 tailnet；`doctor` 一键自检 |
 | [`packages/agent-ssh`](packages/agent-ssh) | 可用 | Agent 端无人值守 SSH：执行命令、带校验的上传下载、跳板机、从环境变量读密码 |
 | [`packages/mcp-server`](packages/mcp-server) | 可用 | MCP Server：把独立 Chrome 和 SSH 包装成工具，Claude、Cursor 等 MCP 客户端直接使用 |
+| [`packages/callback-kit`](packages/callback-kit) | 可用 | 任务完成、失败或卡住时经 Yobiru 或 webhook 主动唤醒 Agent；协调者规则模板 |
 
 后续计划加入的包见 [路线图](docs/roadmap.md)。根目录的 `node bin/cdp-kit.mjs` 保持可用，转发到 `packages/cdp-kit`。
 
