@@ -1,10 +1,10 @@
-# @chrome-agent/mcp-server
+# @agent-machome/mcp-server
 
 一个 stdio MCP Server。它把 Mac 上的独立 Chrome（经 `cdp-kit` 或 `mac-host` 发布到 tailnet）和 SSH（复用 `agent-ssh`）包装成工具。Claude Code、Claude Desktop、Cursor 等支持 MCP 的客户端不用读文档、不用写脚本就能使用。
 
 ## 工具
 
-浏览器（设置了 `CHROME_AGENT_CDP_ENDPOINT` 时提供）：
+浏览器（设置了 `AGENT_MACHOME_CDP_ENDPOINT` 时提供）：
 
 | 工具 | 作用 |
 | --- | --- |
@@ -27,10 +27,10 @@ SSH（设置了 `AGENT_SSH_TARGET` 时提供）：
 先在仓库根目录运行 `npm ci`。以 Claude Code 为例：
 
 ```bash
-claude mcp add chrome-agent \
-  --env CHROME_AGENT_CDP_ENDPOINT=http://your-mac.example-tailnet.ts.net:9223 \
+claude mcp add agent-machome \
+  --env AGENT_MACHOME_CDP_ENDPOINT=http://your-mac.example-tailnet.ts.net:9223 \
   --env AGENT_SSH_TARGET=user@your-mac.example-tailnet.ts.net \
-  -- node /path/to/chrome-agent/packages/mcp-server/bin/chrome-agent-mcp.mjs
+  -- node /path/to/agent-machome/packages/mcp-server/bin/agent-machome-mcp.mjs
 ```
 
 其他客户端的 JSON 配置：
@@ -38,11 +38,11 @@ claude mcp add chrome-agent \
 ```json
 {
   "mcpServers": {
-    "chrome-agent": {
+    "agent-machome": {
       "command": "node",
-      "args": ["/path/to/chrome-agent/packages/mcp-server/bin/chrome-agent-mcp.mjs"],
+      "args": ["/path/to/agent-machome/packages/mcp-server/bin/agent-machome-mcp.mjs"],
       "env": {
-        "CHROME_AGENT_CDP_ENDPOINT": "http://your-mac.example-tailnet.ts.net:9223",
+        "AGENT_MACHOME_CDP_ENDPOINT": "http://your-mac.example-tailnet.ts.net:9223",
         "AGENT_SSH_TARGET": "user@your-mac.example-tailnet.ts.net"
       }
     }

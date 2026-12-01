@@ -1,5 +1,5 @@
 {
-  "name": "chrome-agent",
+  "name": "agent-machome",
   "version": "0.1.0",
   "description": "Tools that let a remote agent use your own Mac, browser and servers over Tailscale",
   "type": "module",

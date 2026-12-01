@@ -1,5 +1,7 @@
 # Design
 
+> 本文记录 `cdp-kit` 的设计。其他包的设计和边界写在各自的 README 里。
+
 The kit has two owners. The Mac host process owns one Chrome child and one Tailscale Serve TCP handler. The remote client owns a temporary CDP connection and any tabs it creates.
 
 The host stays in the foreground. A normal exit or Ctrl+C removes its matching handler and terminates its own Chrome child. This avoids a detached daemon, persisted PID adoption, and automatic takeover of existing browsers. Profile locking prevents two kit hosts from sharing browser state. Existing listeners and Serve handlers are conflicts, even when their destination appears compatible.

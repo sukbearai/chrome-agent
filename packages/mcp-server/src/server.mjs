@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { download, resolveOptions, runSsh, upload, withPath } from '@chrome-agent/agent-ssh';
+import { download, resolveOptions, runSsh, upload, withPath } from '@agent-machome/agent-ssh';
 import { BrowserSession } from './browser.mjs';
 
 const OUTPUT_LIMIT = 64 * 1024;
@@ -30,16 +30,16 @@ function capped() {
 }
 
 export function configFromEnv(env = process.env) {
-  const config = { cdpEndpoint: env.CHROME_AGENT_CDP_ENDPOINT || undefined, ssh: undefined };
+  const config = { cdpEndpoint: env.AGENT_MACHOME_CDP_ENDPOINT || undefined, ssh: undefined };
   if (env.AGENT_SSH_TARGET) config.ssh = resolveOptions({}, env);
   if (!config.cdpEndpoint && !config.ssh) {
-    throw new Error('Set CHROME_AGENT_CDP_ENDPOINT (browser tools) and/or AGENT_SSH_TARGET (SSH tools).');
+    throw new Error('Set AGENT_MACHOME_CDP_ENDPOINT (browser tools) and/or AGENT_SSH_TARGET (SSH tools).');
   }
   return config;
 }
 
 export function createServer(config, { env = process.env, browserOptions } = {}) {
-  const server = new McpServer({ name: 'chrome-agent', version: '0.1.0' });
+  const server = new McpServer({ name: 'agent-machome', version: '0.1.0' });
   const resources = [];
 
   if (config.cdpEndpoint) {

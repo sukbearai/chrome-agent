@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { resolveOptions } from '@chrome-agent/agent-ssh';
+import { resolveOptions } from '@agent-machome/agent-ssh';
 import { checkEgress, parseSocks } from '../src/socks.mjs';
 import { supervise } from '../src/tunnel.mjs';
 import { claimState, ensure, readState, stateDirectory, statePaths, stop, isSupervisor } from '../src/state.mjs';

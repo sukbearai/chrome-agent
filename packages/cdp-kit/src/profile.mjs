@@ -3,6 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 
+// Kept as "chrome-agent" after the repository was renamed, so existing profiles and locks stay valid.
 export const supportDirectory = path.join(os.homedir(), 'Library/Application Support/chrome-agent');
 const markerName = '.chrome-agent.json';
 

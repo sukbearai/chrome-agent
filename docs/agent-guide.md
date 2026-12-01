@@ -33,7 +33,7 @@ Use the Playwright example to open a new tab, check the title, optionally captur
 
 ```js
 import { chromium } from 'playwright';
-import { discover } from '@chrome-agent/cdp-kit';
+import { discover } from '@agent-machome/cdp-kit';
 
 const { webSocketDebuggerUrl } = await discover(process.env.CDP_ENDPOINT);
 const browser = await chromium.connectOverCDP(webSocketDebuggerUrl, {

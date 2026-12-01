@@ -9,7 +9,7 @@ import { portOpen } from './tunnel.mjs';
 const execute = promisify(execFile);
 
 export function stateDirectory(env = process.env) {
-  return path.join(env.XDG_STATE_HOME || path.join(os.homedir(), '.local/state'), 'chrome-agent');
+  return path.join(env.XDG_STATE_HOME || path.join(os.homedir(), '.local/state'), 'agent-machome');
 }
 
 export function statePaths(directory, socks) {

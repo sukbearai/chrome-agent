@@ -11,6 +11,6 @@ try {
   process.stdin.on('close', stop);
   await server.connect(new StdioServerTransport());
 } catch (error) {
-  console.error(`chrome-agent-mcp: ${error.message}`);
+  console.error(`agent-machome-mcp: ${error.message}`);
   process.exit(1);
 }

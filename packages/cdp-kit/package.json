@@ -1,5 +1,5 @@
 {
-  "name": "@chrome-agent/cdp-kit",
+  "name": "@agent-machome/cdp-kit",
   "version": "0.1.0",
   "description": "An isolated foreground Chrome CDP session over Tailscale Serve",
   "type": "module",

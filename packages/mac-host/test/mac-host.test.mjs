@@ -66,8 +66,8 @@ const deps = (run, extra = {}) => ({ run, uid: 501, sleep: async () => {}, start
 
 test('resolveConfig validates ports and keeps the resident profile apart from cdp-kit host', () => {
   const config = resolveConfig({}, { home: '/Users/a' });
-  assert.equal(config.profile, '/Users/a/Library/Application Support/chrome-agent/chrome-resident');
-  assert.equal(plistPath(config, 'chrome'), '/Users/a/Library/LaunchAgents/ai.chrome-agent.chrome.plist');
+  assert.equal(config.profile, '/Users/a/Library/Application Support/agent-machome/chrome-resident');
+  assert.equal(plistPath(config, 'chrome'), '/Users/a/Library/LaunchAgents/ai.agent-machome.chrome.plist');
   assert.throws(() => resolveConfig({ cdpPort: 9223 }), /must differ/);
   assert.throws(() => resolveConfig({ novncPort: 80 }), /1024/);
   assert.throws(() => resolveConfig({ profile: '/' }), /root/);
@@ -97,8 +97,8 @@ test('install chrome writes the agent, loads it and waits for loopback CDP', asy
   const config = resolveConfig({ cdpPort }, { home: f.home });
   const result = await install(config, 'chrome', deps(f.run));
   assert.equal(result.browser, 'Chrome/Test');
-  assert.ok(f.mac.loaded.has('ai.chrome-agent.chrome'));
-  assert.match(await fs.readFile(plistPath(config, 'chrome'), 'utf8'), /ai\.chrome-agent\.chrome/);
+  assert.ok(f.mac.loaded.has('ai.agent-machome.chrome'));
+  assert.match(await fs.readFile(plistPath(config, 'chrome'), 'utf8'), /ai\.agent-machome\.chrome/);
   await assert.rejects(install(config, 'chrome', deps(f.run)), /already exists/);
 });
 
@@ -114,7 +114,7 @@ test('install rolls back when the service listens beyond loopback', async (t) =>
   f.mac.onBootstrap = () => { f.mac.listening[6080] = ['*:6080']; };
   const config = resolveConfig({ websockify: '/bin/ws', web: '/web' }, { home: f.home });
   await assert.rejects(install(config, 'novnc', deps(f.run, { fileExists: async (file) => !file.endsWith('.plist') })), /not loopback only.*unloaded/);
-  assert.ok(!f.mac.loaded.has('ai.chrome-agent.novnc'));
+  assert.ok(!f.mac.loaded.has('ai.agent-machome.novnc'));
   await assert.rejects(fs.access(plistPath(config, 'novnc')));
 });
 
@@ -125,9 +125,9 @@ test('uninstall removes only plists that mac-host wrote', async (t) => {
   await fs.writeFile(plistPath(config, 'chrome'), '<plist><string>someone.else</string></plist>');
   await assert.rejects(uninstall(config, 'chrome', deps(f.run)), /does not belong/);
   await fs.writeFile(plistPath(config, 'chrome'), renderPlist(definition(config, 'chrome')));
-  f.mac.loaded.add('ai.chrome-agent.chrome');
+  f.mac.loaded.add('ai.agent-machome.chrome');
   await uninstall(config, 'chrome', deps(f.run));
-  assert.ok(!f.mac.loaded.has('ai.chrome-agent.chrome'));
+  assert.ok(!f.mac.loaded.has('ai.agent-machome.chrome'));
   await assert.rejects(fs.access(plistPath(config, 'chrome')));
 });
 
@@ -162,7 +162,7 @@ test('doctor passes a healthy Mac and fails on Funnel or a public CDP listener',
   for (const service of ['chrome', 'novnc']) {
     await fs.mkdir(config.launchAgents, { recursive: true });
     await fs.writeFile(plistPath(config, service), 'x');
-    f.mac.loaded.add(`ai.chrome-agent.${service}`);
+    f.mac.loaded.add(`ai.agent-machome.${service}`);
   }
   const probed = [];
   const healthy = await doctor(config, deps(f.run, { platform: 'darwin',

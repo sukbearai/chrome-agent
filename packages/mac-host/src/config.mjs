@@ -2,7 +2,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const chromeExecutable = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-export const labels = { chrome: 'ai.chrome-agent.chrome', novnc: 'ai.chrome-agent.novnc' };
+export const labels = { chrome: 'ai.agent-machome.chrome', novnc: 'ai.agent-machome.novnc' };
 export const services = Object.keys(labels);
 
 function port(value, name) {
@@ -20,7 +20,7 @@ function absolute(value, name) {
 // One resolved configuration shared by install, expose and doctor, so every command
 // agrees on ports, paths and labels.
 export function resolveConfig(options = {}, { home = os.homedir() } = {}) {
-  const support = path.join(home, 'Library/Application Support/chrome-agent');
+  const support = path.join(home, 'Library/Application Support/agent-machome');
   const config = {
     cdpPort: 9224, tailnetPort: 9223, novncPort: 6080, vncPort: 5900, httpsPort: 443,
     profile: path.join(support, 'chrome-resident'),
@@ -38,7 +38,7 @@ export function resolveConfig(options = {}, { home = os.homedir() } = {}) {
   if (config.web !== undefined) config.web = absolute(config.web, 'noVNC web directory');
   config.home = home;
   config.launchAgents = path.join(home, 'Library/LaunchAgents');
-  config.logs = path.join(home, 'Library/Logs/chrome-agent');
+  config.logs = path.join(home, 'Library/Logs/agent-machome');
   return config;
 }
 

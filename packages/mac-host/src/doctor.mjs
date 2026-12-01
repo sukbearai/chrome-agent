@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';
-import { discover, probe } from '@chrome-agent/cdp-kit';
+import { discover, probe } from '@agent-machome/cdp-kit';
 import { labels, plistPath, services } from './config.mjs';
 import { isOwn, routeFor } from './expose.mjs';
 import { isLoaded } from './launchd.mjs';

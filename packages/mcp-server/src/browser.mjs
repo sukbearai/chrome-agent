@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-import { discover, parseEndpoint } from '@chrome-agent/cdp-kit';
+import { discover, parseEndpoint } from '@agent-machome/cdp-kit';
 
 export function checkUrl(value) {
   let url;

@@ -1,4 +1,4 @@
-# @chrome-agent/egress
+# @agent-machome/egress
 
 在 Agent 的云端电脑上维持一条到 VPS 的 SSH SOCKS5 隧道，让需要固定出口 IP 的请求都从这台 VPS 出去。对应复盘里第 7 步的第 1 点。
 
@@ -11,8 +11,8 @@ SOCKS 只监听回环地址，不修改系统代理。只支持 SSH 密钥登录
 ## 用法
 
 ```bash
-git clone https://github.com/sukbearai/chrome-agent.git
-cd chrome-agent
+git clone https://github.com/sukbearai/agent-machome.git
+cd agent-machome
 npm ci
 export EGRESS_VIA=user@your-vps.example-tailnet.ts.net
 export EGRESS_EXPECT_IP=203.0.113.7      # 可选：VPS 的公网 IP，不一致就视为失败
@@ -26,7 +26,7 @@ ALL_PROXY=socks5h://127.0.0.1:1080 some-tool ...
 
 其他参数：`--socks 127.0.0.1:1081` 改本地端口（可以为不同 VPS 各开一条）；`--identity`、`--port`、`--jump` 和 agent-ssh 的含义相同；`--check-url` 换一个返回纯文本 IP 的地址（默认 `https://api.ipify.org`，经隧道请求，所以由 VPS 去访问它）；`--interval` 调整检查间隔（秒）。
 
-后台模式的状态文件和日志在 `~/.local/state/chrome-agent/egress-<端口>.json` 和 `.log`（可以用 `--state-dir` 修改）。`stop` 只会结束状态文件里记录、并且确实是 `egress up` 的那个进程。
+后台模式的状态文件和日志在 `~/.local/state/agent-machome/egress-<端口>.json` 和 `.log`（可以用 `--state-dir` 修改）。`stop` 只会结束状态文件里记录、并且确实是 `egress up` 的那个进程。
 
 ## 边界
 

@@ -1,5 +1,5 @@
 {
-  "name": "@chrome-agent/egress",
+  "name": "@agent-machome/egress",
   "version": "0.1.0",
   "description": "Keep an SSH SOCKS5 tunnel to a VPS up as a fixed egress IP, with health checks and restart after reboot",
   "type": "module",
@@ -8,5 +8,5 @@
   "bin": { "egress": "bin/egress.mjs" },
   "exports": { ".": "./src/index.mjs" },
   "scripts": { "test": "node --test --test-timeout=60000" },
-  "dependencies": { "@chrome-agent/agent-ssh": "0.1.0" }
+  "dependencies": { "@agent-machome/agent-ssh": "0.1.0" }
 }

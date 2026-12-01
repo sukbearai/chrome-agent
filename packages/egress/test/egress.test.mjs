@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { resolveOptions } from '@chrome-agent/agent-ssh';
+import { resolveOptions } from '@agent-machome/agent-ssh';
 import { checkEgress, parseSocks } from '../src/socks.mjs';
 import { portOpen, supervise, tunnelArgs } from '../src/tunnel.mjs';
 

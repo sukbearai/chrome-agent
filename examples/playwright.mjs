@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
-import { discover, parseEndpoint } from '@chrome-agent/cdp-kit';
+import { discover, parseEndpoint } from '@agent-machome/cdp-kit';
 
 const { values } = parseArgs({ options: {
   endpoint: { type: 'string' }, url: { type: 'string', default: 'https://example.com' },

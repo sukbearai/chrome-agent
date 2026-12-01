@@ -1,5 +1,5 @@
 {
-  "name": "@chrome-agent/callback-kit",
+  "name": "@agent-machome/callback-kit",
   "version": "0.1.0",
   "description": "Wake the remote agent when work finishes or gets stuck: notify via Yobiru or a webhook, wrap commands, watch for stalls",
   "type": "module",

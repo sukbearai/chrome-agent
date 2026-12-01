@@ -1,4 +1,4 @@
-import { isOwnRoute, requireFreeRoute, routesAtPort } from '@chrome-agent/cdp-kit/serve';
+import { isOwnRoute, requireFreeRoute, routesAtPort } from '@agent-machome/cdp-kit/serve';
 import { requireService } from './config.mjs';
 import { isLoopback, listeners, serveStatus, tailscaleStatus } from './system.mjs';
 

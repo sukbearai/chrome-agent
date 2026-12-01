@@ -1,5 +1,7 @@
 # Verification record
 
+> 本记录只覆盖 `cdp-kit`。
+
 This record distinguishes local test evidence from a remote Agent's acceptance run. No credentials, personal hostnames, browser identifiers, or browser profiles are included.
 
 ## Real Mac session, 2026-11-29

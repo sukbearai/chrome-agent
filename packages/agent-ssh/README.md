@@ -1,4 +1,4 @@
-# @chrome-agent/agent-ssh
+# @agent-machome/agent-ssh
 
 给云端 Agent（例如 Grok Bot 的 Linux 电脑）用的无人值守 SSH 工具。它把复盘里的 `mac.sh` 做成正式命令，并修掉了两个已知的坑：上传得到 0 字节文件，以及大文件传到一半被超时截断。
 
@@ -12,8 +12,8 @@
 ## 用法
 
 ```bash
-git clone https://github.com/sukbearai/chrome-agent.git
-cd chrome-agent
+git clone https://github.com/sukbearai/agent-machome.git
+cd agent-machome
 npm ci
 export AGENT_SSH_TARGET=user@your-mac.example-tailnet.ts.net
 

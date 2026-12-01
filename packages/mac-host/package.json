@@ -1,5 +1,5 @@
 {
-  "name": "@chrome-agent/mac-host",
+  "name": "@agent-machome/mac-host",
   "version": "0.1.0",
   "description": "Resident agent Chrome and noVNC on a Mac via launchd, published only inside the tailnet, with a doctor check",
   "type": "module",
@@ -8,5 +8,5 @@
   "bin": { "mac-host": "bin/mac-host.mjs" },
   "exports": { ".": "./src/index.mjs" },
   "scripts": { "test": "node --test --test-timeout=60000" },
-  "dependencies": { "@chrome-agent/cdp-kit": "0.1.0" }
+  "dependencies": { "@agent-machome/cdp-kit": "0.1.0" }
 }

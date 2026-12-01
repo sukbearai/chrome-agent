@@ -1,4 +1,4 @@
-# @chrome-agent/mac-host
+# @agent-machome/mac-host
 
 把 Mac 端的常驻服务装好，并一条命令检查整套环境是否安全可用：
 
@@ -14,8 +14,8 @@
 在 Mac 上，以当前登录用户运行（不需要 sudo）：
 
 ```bash
-git clone https://github.com/sukbearai/chrome-agent.git
-cd chrome-agent
+git clone https://github.com/sukbearai/agent-machome.git
+cd agent-machome
 npm ci
 
 # 独立 Chrome
@@ -40,7 +40,7 @@ node packages/mac-host/bin/mac-host.mjs unexpose chrome
 node packages/mac-host/bin/mac-host.mjs uninstall chrome
 ```
 
-服务在用户登录后才启动。Mac 重启后需要先在本机登录一次。日志在 `~/Library/Logs/chrome-agent/`。
+服务在用户登录后才启动。Mac 重启后需要先在本机登录一次。日志在 `~/Library/Logs/agent-machome/`。
 
 ## doctor 检查项
 
@@ -58,7 +58,7 @@ node packages/mac-host/bin/mac-host.mjs uninstall chrome
 
 ## 边界
 
-- 只操作自己创建的东西：标签为 `ai.chrome-agent.chrome` 和 `ai.chrome-agent.novnc` 的 LaunchAgent，以及与配置完全一致的 Serve 路由。已有的 plist、端口占用或 Serve 路由一律报错，不接管、不覆盖。
+- 只操作自己创建的东西：标签为 `ai.agent-machome.chrome` 和 `ai.agent-machome.novnc` 的 LaunchAgent，以及与配置完全一致的 Serve 路由。已有的 plist、端口占用或 Serve 路由一律报错，不接管、不覆盖。
 - 不启用 Funnel，不改 ACL，不运行 `tailscale serve reset`，不修改睡眠设置。
 - 不保存 VNC 密码或登录密码。锁屏解锁等需要密码的操作不在本包范围内。
 - CDP 和 noVNC 没有独立密码，tailnet 内能访问这些端口的人都能控制浏览器和屏幕。请用 Tailscale grants 或 ACL 限制访问者。

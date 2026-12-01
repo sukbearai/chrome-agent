@@ -1,5 +1,5 @@
 {
-  "name": "@chrome-agent/agent-ssh",
+  "name": "@agent-machome/agent-ssh",
   "version": "0.1.0",
   "description": "Unattended SSH for remote agents: run commands, verified uploads and downloads, jump hosts, password from env",
   "type": "module",

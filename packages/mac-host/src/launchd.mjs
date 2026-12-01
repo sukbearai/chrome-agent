@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { discover } from '@chrome-agent/cdp-kit';
-import { prepareProfile } from '@chrome-agent/cdp-kit/profile';
+import { discover } from '@agent-machome/cdp-kit';
+import { prepareProfile } from '@agent-machome/cdp-kit/profile';
 import { chromeExecutable, labels, plistPath, requireService } from './config.mjs';
 import { isLoopback, listeners } from './system.mjs';
 
@@ -88,7 +88,7 @@ async function waitForChrome(config, { run, sleep, startupMs }) {
       try { return await discover(`http://127.0.0.1:${config.cdpPort}`, { timeoutMs: 1000 }); }
       catch { /* Chrome binds before discovery is ready. */ }
     }
-    if (Date.now() >= deadline) throw new Error('Chrome did not expose CDP on loopback in time. See the log in ~/Library/Logs/chrome-agent/.');
+    if (Date.now() >= deadline) throw new Error('Chrome did not expose CDP on loopback in time. See the log in ~/Library/Logs/agent-machome/.');
     await sleep(250);
   }
 }
@@ -100,7 +100,7 @@ async function waitForListener(port, { run, sleep, startupMs }) {
     const exposed = bound.filter((item) => !isLoopback(item.address));
     if (exposed.length) throw new Error(`Port ${port} is listening on ${exposed[0].address}, not loopback only.`);
     if (bound.length) return;
-    if (Date.now() >= deadline) throw new Error(`Nothing listened on 127.0.0.1:${port} in time. See the log in ~/Library/Logs/chrome-agent/.`);
+    if (Date.now() >= deadline) throw new Error(`Nothing listened on 127.0.0.1:${port} in time. See the log in ~/Library/Logs/agent-machome/.`);
     await sleep(250);
   }
 }

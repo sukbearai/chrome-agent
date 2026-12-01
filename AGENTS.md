@@ -1,11 +1,11 @@
 # Agent instructions
 
-This repository connects an authorized remote agent to an isolated Chrome browser on a Mac through Tailscale. Read `README.md` and `docs/agent-guide.md` before operating it.
+agent-machome lets an authorized remote agent use the owner's Mac, browser and servers over Tailscale. Read `README.md`, the README of the package you touch, and `docs/agent-guide.md` (browser) before operating it.
 
 - The default product branch is `main`.
-- This is an npm workspaces monorepo. Each package lives in `packages/<name>` with its own `package.json`, `src/`, `test/` and `README.md`. Shared docs stay in `docs/`. Keep root `bin/cdp-kit.mjs` working as a compatibility entry.
-- Packages depend on each other through their package names (for example `@chrome-agent/cdp-kit`), never through relative paths into another package.
-- `cdp-kit` stays foreground-only. Resident services (launchd) belong in `mac-host`, which only touches its own `ai.chrome-agent.*` LaunchAgents and exactly matching Serve routes.
+- This is an npm workspaces monorepo. Each package lives in `packages/<name>` with its own `package.json`, `src/`, `test/` and `README.md`. Shared docs stay in `docs/`. Keep root `bin/cdp-kit.mjs` working as a compatibility entry. cdp-kit keeps its on-disk names (`~/Library/Application Support/chrome-agent/`, `.chrome-agent.json`) so existing profiles stay valid; do not rename them.
+- Packages depend on each other through their package names (for example `@agent-machome/cdp-kit`), never through relative paths into another package.
+- `cdp-kit` stays foreground-only. Resident services (launchd) belong in `mac-host`, which only touches its own `ai.agent-machome.*` LaunchAgents and exactly matching Serve routes.
 - The rules below about one Agent per browser apply to `cdp-kit` and anything that drives its browser. A new package states its own scope in its README before it adds code; see `docs/roadmap.md`.
 - Use one Agent per browser instance. Do not add multi-Agent allocation, browser pools, or concurrent control unless the user changes this scope explicitly.
 - Keep personal hostnames, private IP addresses, credentials, cookies, screenshots, browser profiles, logs, and runtime state out of Git.

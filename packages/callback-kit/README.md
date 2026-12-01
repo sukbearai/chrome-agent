@@ -1,4 +1,4 @@
-# @chrome-agent/callback-kit
+# @agent-machome/callback-kit
 
 让远程 Agent 不必反复轮询：任务完成、失败或卡住时，主动把它叫醒。对应复盘里的第 5、6 步。
 

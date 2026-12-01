@@ -80,8 +80,8 @@ async function connect(t, config, env) {
 }
 
 test('configuration needs at least one capability and validates URLs', () => {
-  assert.throws(() => configFromEnv({}), /CHROME_AGENT_CDP_ENDPOINT/);
-  assert.equal(configFromEnv({ CHROME_AGENT_CDP_ENDPOINT: 'http://mac:9223' }).ssh, undefined);
+  assert.throws(() => configFromEnv({}), /AGENT_MACHOME_CDP_ENDPOINT/);
+  assert.equal(configFromEnv({ AGENT_MACHOME_CDP_ENDPOINT: 'http://mac:9223' }).ssh, undefined);
   assert.throws(() => checkUrl('file:///etc/passwd'), /http/);
   assert.throws(() => checkUrl('https://user:pw@example.com'), /credentials/);
 });
