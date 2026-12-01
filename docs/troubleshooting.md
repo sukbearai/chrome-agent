@@ -58,6 +58,55 @@ This is expected. When the last VNC client disconnects, `ScreensharingAgent` cal
 - Keep the VNC or login password in a `0600` file on the Mac and use it only over local `127.0.0.1::5900`. Do not copy it to the cloud computer.
 - CDP usually keeps working while the screen is locked. Unlock only when a task needs the desktop or another GUI application.
 
+## Peers that relay through DERP time out while direct peers work
+
+A self-hosted DERP relay can leave the Mac with a half-open TCP connection: the socket still looks established, but nothing gets through and Tailscale does not notice. Peers that reach the Mac only through DERP (for example a cloud agent behind NAT) then fail, while peers with a direct UDP path keep working.
+
+Symptoms:
+
+- `tailscale status` shows the peer online and the Mac reports `Running` with no health warnings, yet `tailscale ping <peer>` times out and connections to port `22` or the CDP port hang.
+- A peer with a direct path (`tailscale ping` reports `via <ip>:<port>`) still answers.
+- Tailscale logs show disco pings from the failing peer arriving over DERP every few seconds, but no WireGuard handshake with it ever completes. The Mac receives the probes; its replies never leave.
+
+Confirm it by looking at the DERP socket itself. Find the relay's address with `tailscale netcheck` (or your DERP map), then sample the connection twice, a few seconds apart:
+
+```bash
+# macOS: Send-Q is the third column; addresses use a dot before the port
+netstat -an -p tcp | grep '<derp-ip>.<derp-port>'
+# Linux
+ss -tni dst <derp-ip>
+```
+
+It is a stuck connection when the send queue stays near full (around 128 KiB) and neither the queue nor the byte counters move between samples. A reachable relay in `tailscale netcheck` (normal latency) together with a frozen socket points at a connection silently dropped somewhere on the path, not at a down server.
+
+Rule out, before changing anything:
+
+- Tailscale itself is not wedged: `tailscale status` shows `Running` with no health warnings.
+- The relay is reachable: `tailscale netcheck` reports a latency for its region.
+- A local proxy in TUN mode (for example Shadowrocket on `utun*` with `198.18.0.0/15`) is not in the path. Check that the DERP connection's local address is on the physical interface (`en0`), not a `utun` address. In the observed case the proxy was on but Tailscale's DERP and UDP traffic bypassed it.
+
+Fix by dropping and re-establishing only the DERP connections:
+
+```bash
+tailscale debug break-derp-conns
+```
+
+Tailscale opens a new DERP connection within seconds and the old one closes. This does not restart the client and leaves Serve routes, Funnel settings and Chrome untouched. Do not reach for `tailscale serve reset` or a client restart for this. Then verify:
+
+```bash
+tailscale ping <peer>            # DERP-only peers answer "via DERP(<region>)"
+tailscale serve status           # the CDP route is still there
+```
+
+Finally test port `22` and the CDP port from the remote environment itself; a test from the Mac only proves the Mac's side.
+
+Two lasting risks:
+
+- With a single DERP region in the tailnet, one stuck or failed relay cuts off every peer without a direct path. `tailscale debug derp <region>` warns about this. Consider a second region, or keep Tailscale's default regions alongside the self-hosted one, if your policy allows it.
+- The root cause of the silent drop was not found. If the same symptoms return, run `tailscale debug break-derp-conns` first, after the netstat check above.
+
+`mac-host doctor` does not detect this: telling a stuck socket from a quiet one needs sampling over several seconds, which does not fit a one-shot check.
+
 ## The remote environment cannot connect
 
 Check that Tailscale is online, the Mac is awake, the host command is running, and grants or ACLs allow the caller to reach the selected TCP port. This kit does not change those permissions.

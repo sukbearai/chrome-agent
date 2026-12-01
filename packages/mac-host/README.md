@@ -72,6 +72,8 @@ LaunchAgent 带 `RunAtLoad`，用户登录后自动启动；Mac 重启后需要�
 
 有失败项时退出码为 1。`--json` 输出机器可读结果，方便 Agent 读取。
 
+`doctor` 全部通过，但只经 DERP 中转的节点（比如 NAT 后面的云端 Agent）ping、22 和 CDP 端口全超时，而能直连的节点正常时，多半是到自建 DERP 的 TCP 连接半开假死。判断方法和修复（`tailscale debug break-derp-conns`）见 [troubleshooting](../../docs/troubleshooting.md#peers-that-relay-through-derp-time-out-while-direct-peers-work)。
+
 ## 边界
 
 - 只操作自己创建的东西：标签为 `ai.agent-machome.chrome` 和 `ai.agent-machome.novnc` 的 LaunchAgent，以及与配置完全一致的 Serve 路由。已有的 plist、端口占用或 Serve 路由一律报错，不接管、不覆盖。
