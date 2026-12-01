@@ -27,8 +27,9 @@ Mac 能访问的 Web 应用
 | [`packages/agent-ssh`](packages/agent-ssh) | 可用 | Agent 端无人值守 SSH：执行命令、带校验的上传下载、跳板机、从环境变量读密码 |
 | [`packages/mcp-server`](packages/mcp-server) | 可用 | MCP Server：把独立 Chrome 和 SSH 包装成工具，Claude、Cursor 等 MCP 客户端直接使用 |
 | [`packages/callback-kit`](packages/callback-kit) | 可用 | 任务完成、失败或卡住时经 Yobiru 或 webhook 主动唤醒 Agent；协调者规则模板 |
+| [`packages/egress`](packages/egress) | 可用 | 维持到 VPS 的 SOCKS5 隧道作为固定出口 IP，断线自动重连，重启后一条命令拉起 |
 
-后续计划加入的包见 [路线图](docs/roadmap.md)。根目录的 `node bin/cdp-kit.mjs` 保持可用，转发到 `packages/cdp-kit`。
+各包的来由和共同边界见 [路线图](docs/roadmap.md)。根目录的 `node bin/cdp-kit.mjs` 保持可用，转发到 `packages/cdp-kit`。
 
 ## 当前范围
 
