@@ -13,7 +13,9 @@ const help = `Usage:
       not changed for --stale minutes, and finish when it matches --until.
 
 Transport (choose one):
-  --dest <mac>/grok    or CALLBACK_YOBIRU_DEST   send with "yobiru send ... --wake now"
+  --dest <mac>/grok    or CALLBACK_YOBIRU_DEST   send with "yobiru send ... --kind notice --wake now"
+                       CALLBACK_YOBIRU_BIN=<abs path to Yobiru's scripts/yobiru> (run with sh),
+                       CALLBACK_YOBIRU_HOME=<data home> (optional)
   --webhook URL        or CALLBACK_WEBHOOK_URL   POST JSON; bearer token from CALLBACK_WEBHOOK_TOKEN
   --dry-run            print the JSON payload instead of sending
 `;

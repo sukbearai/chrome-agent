@@ -8,7 +8,9 @@ export const kinds = ['notice', 'done', 'failed', 'stuck'];
 
 // Chooses the transport from options or environment:
 //   CALLBACK_WEBHOOK_URL (+ optional CALLBACK_WEBHOOK_TOKEN), or
-//   CALLBACK_YOBIRU_DEST (+ optional CALLBACK_YOBIRU_BIN).
+//   CALLBACK_YOBIRU_DEST (+ CALLBACK_YOBIRU_BIN, optional CALLBACK_YOBIRU_HOME).
+// Yobiru ships as a launcher script, plugins/yobiru/scripts/yobiru, that its docs run as
+// `sh "/abs/path/scripts/yobiru" send ...`; a path is therefore run through sh.
 export function resolveNotifier(options = {}, env = process.env) {
   const webhook = options.webhook ?? env.CALLBACK_WEBHOOK_URL;
   const dest = options.dest ?? env.CALLBACK_YOBIRU_DEST;
@@ -22,7 +24,10 @@ export function resolveNotifier(options = {}, env = process.env) {
   }
   if (dest) {
     if (!/^[A-Za-z0-9._@:/-]+$/.test(dest) || dest.startsWith('-')) throw new Error('Yobiru destination looks invalid.');
-    return { type: 'yobiru', dest, bin: options.yobiru ?? env.CALLBACK_YOBIRU_BIN ?? 'yobiru' };
+    const bin = options.yobiru ?? env.CALLBACK_YOBIRU_BIN ?? 'yobiru';
+    const home = options.yobiruHome ?? env.CALLBACK_YOBIRU_HOME;
+    if (home !== undefined && (!home || home.startsWith('-'))) throw new Error('Yobiru home must be a directory path.');
+    return { type: 'yobiru', dest, bin, ...(home ? { home } : {}) };
   }
   throw new Error('No transport. Set CALLBACK_YOBIRU_DEST (e.g. <mac>/grok) or CALLBACK_WEBHOOK_URL, or pass --dry-run.');
 }
@@ -41,9 +46,17 @@ export async function notify(notifier, kind, message, { run = execute, fetchImpl
   const payload = formatMessage(kind, message);
   if (notifier.type === 'stdout') { log(JSON.stringify(payload)); return payload; }
   if (notifier.type === 'yobiru') {
-    // --wake now matters: without it Yobiru batches deliveries for about 80 seconds.
-    // Yobiru's own --kind stays "notice"; the status is carried in the message prefix.
-    await run(notifier.bin, ['send', notifier.dest, payload.message, '--kind', 'notice', '--wake', 'now'], { timeout: 30000 });
+    // --wake now matters: Yobiru's default is batch (about 80 seconds). The receiver's wake policy
+    // may still downgrade it. --kind notice tells the recipient that no reply is expected; the
+    // status (done, failed, stuck) is carried in the message prefix.
+    const args = [...(notifier.home ? ['--home', notifier.home] : []),
+      'send', notifier.dest, payload.message, '--kind', 'notice', '--wake', 'now'];
+    const [file, argv] = notifier.bin.includes('/') ? ['sh', [notifier.bin, ...args]] : [notifier.bin, args];
+    try { await run(file, argv, { timeout: 60000 }); }
+    catch (error) {
+      if (error.code === 'ENOENT') throw new Error(`Cannot run ${notifier.bin}. Set CALLBACK_YOBIRU_BIN to the absolute path of Yobiru's scripts/yobiru.`);
+      throw new Error(`yobiru send failed: ${(error.stderr || error.message).toString().trim()}`);
+    }
     return payload;
   }
   const headers = { 'content-type': 'application/json' };

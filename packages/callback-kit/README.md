@@ -12,13 +12,23 @@
 两种方式选一种：
 
 ```bash
-# Yobiru（Mac 上已装好 Yobiru 接收端，Grok Bot 侧已建好 webhook 触发的任务）
-export CALLBACK_YOBIRU_DEST='<mac>/grok'
+# Yobiru（https://github.com/chekusu/yobiru）
+export CALLBACK_YOBIRU_DEST='<mac>/grok'                              # 收件机器/agent
+export CALLBACK_YOBIRU_BIN='/abs/path/to/yobiru/scripts/yobiru'       # Yobiru 自带的启动脚本
+export CALLBACK_YOBIRU_HOME='/workspace/yobiru-data'                  # 可选：非默认数据目录
 
 # 或者直接调用 webhook
 export CALLBACK_WEBHOOK_URL='https://example.com/hooks/agent'
 export CALLBACK_WEBHOOK_TOKEN='...'   # 可选，作为 Authorization: Bearer 发送
 ```
+
+Yobiru 以插件形式分发，命令是插件里的 `scripts/yobiru` 启动脚本，官方文档用 `sh "<绝对路径>" send ...` 调用，不保证在 PATH 上。所以 `CALLBACK_YOBIRU_BIN` 填路径时，本工具也通过 `sh` 运行它；PATH 上已有 `yobiru` 命令时可以不设。实际执行的是：
+
+```bash
+sh "$CALLBACK_YOBIRU_BIN" [--home "$CALLBACK_YOBIRU_HOME"] send "$CALLBACK_YOBIRU_DEST" "<消息>" --kind notice --wake now
+```
+
+`--kind notice` 表示收件方不需要回复。`--wake now` 只是请求，收件方的唤醒策略（`yobiru-wake`）可能会降级。发送成功只代表消息已被接收端保存，不代表对方已经醒来。按 Yobiru 0.7.26 之后的推荐配置，Grok Bot 的电脑不再运行接收端，发给 Grok Bot 的消息走 Friends 和托管唤醒。复盘里的做法是让 Mac 上的接收端把消息转给 Grok Bot 的 webhook 任务，两种都由 Yobiru 自己的配置决定，本工具只负责发送。
 
 webhook 收到的 JSON 形如 `{"kind":"done","message":"[done] ...","source":"<主机名>","time":"<ISO 时间>"}`。调试时加 `--dry-run`，只打印不发送。
 

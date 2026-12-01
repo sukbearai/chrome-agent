@@ -11,7 +11,7 @@ import { promisify } from 'node:util';
 import { formatMessage, notify, resolveNotifier } from '../src/notify.mjs';
 import { runAndNotify, watch } from '../src/run.mjs';
 
-const fakeYobiru = fileURLToPath(new URL('../fixtures/fake-yobiru.mjs', import.meta.url));
+const fakeYobiru = fileURLToPath(new URL('../fixtures/fake-yobiru', import.meta.url));
 const cli = fileURLToPath(new URL('../bin/callback-kit.mjs', import.meta.url));
 const execute = promisify(execFile);
 const quiet = () => new Writable({ write(_chunk, _encoding, done) { done(); } });
@@ -43,15 +43,20 @@ test('transport selection rejects ambiguous or unsafe settings', () => {
   assert.match(formatMessage('done', 'x'.repeat(9000)).message, /\[truncated\]$/);
 });
 
-test('yobiru transport always wakes immediately', async (t) => {
-  const log = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'callback-')), 'yobiru.log');
-  t.after(() => fs.rm(path.dirname(log), { recursive: true, force: true }));
-  const notifier = resolveNotifier({ dest: 'mac/grok', yobiru: fakeYobiru }, {});
+test('yobiru transport runs the launcher with sh, an optional home, and wakes immediately', async (t) => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'callback-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const log = path.join(directory, 'yobiru.log');
   process.env.FAKE_YOBIRU_LOG = log;
-  t.after(() => { delete process.env.FAKE_YOBIRU_LOG; });
+  t.after(() => { delete process.env.FAKE_YOBIRU_LOG; delete process.env.FAKE_YOBIRU_FAIL; });
+  // The fixture is not executable, like a launcher whose executable bit was lost on unpacking.
+  const notifier = resolveNotifier({}, { CALLBACK_YOBIRU_DEST: 'mac/grok', CALLBACK_YOBIRU_BIN: fakeYobiru, CALLBACK_YOBIRU_HOME: '/workspace/yobiru-data' });
   await notify(notifier, 'done', 'build finished');
-  const [args] = (await fs.readFile(log, 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
-  assert.deepEqual(args, ['send', 'mac/grok', '[done] build finished', '--kind', 'notice', '--wake', 'now']);
+  const args = (await fs.readFile(log, 'utf8')).split('--end--\n')[0].trim().split('\n');
+  assert.deepEqual(args, ['--home', '/workspace/yobiru-data', 'send', 'mac/grok', '[done] build finished', '--kind', 'notice', '--wake', 'now']);
+  process.env.FAKE_YOBIRU_FAIL = '1';
+  await assert.rejects(notify(notifier, 'notice', 'x'), /yobiru send failed: yobiru: error: peer not allowed/);
+  await assert.rejects(notify(resolveNotifier({ dest: 'mac/grok', yobiru: 'yobiru-not-installed' }, {}), 'notice', 'x'), /CALLBACK_YOBIRU_BIN/);
 });
 
 test('webhook transport posts JSON with a bearer token and reports HTTP errors', async (t) => {

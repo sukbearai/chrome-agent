@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stands in for Yobiru's scripts/yobiru launcher in tests: records its arguments, one per line.
+for arg in "$@"; do printf '%s\n' "$arg"; done >> "$FAKE_YOBIRU_LOG"
+printf -- '--end--\n' >> "$FAKE_YOBIRU_LOG"
+if [ -n "${FAKE_YOBIRU_FAIL:-}" ]; then echo 'yobiru: error: peer not allowed' >&2; exit 2; fi
