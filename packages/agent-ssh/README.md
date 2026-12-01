@@ -12,8 +12,8 @@
 ## 用法
 
 ```bash
-git clone https://github.com/sukbearai/agent-machome.git
-cd agent-machome
+git clone https://github.com/sukbearai/chrome-agent.git
+cd chrome-agent
 npm ci
 export AGENT_SSH_TARGET=user@your-mac.example-tailnet.ts.net
 

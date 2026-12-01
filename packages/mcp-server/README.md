@@ -30,7 +30,7 @@ SSH（设置了 `AGENT_SSH_TARGET` 时提供）：
 claude mcp add agent-machome \
   --env AGENT_MACHOME_CDP_ENDPOINT=http://your-mac.example-tailnet.ts.net:9223 \
   --env AGENT_SSH_TARGET=user@your-mac.example-tailnet.ts.net \
-  -- node /path/to/agent-machome/packages/mcp-server/bin/agent-machome-mcp.mjs
+  -- node /path/to/chrome-agent/packages/mcp-server/bin/agent-machome-mcp.mjs
 ```
 
 其他客户端的 JSON 配置：
@@ -40,7 +40,7 @@ claude mcp add agent-machome \
   "mcpServers": {
     "agent-machome": {
       "command": "node",
-      "args": ["/path/to/agent-machome/packages/mcp-server/bin/agent-machome-mcp.mjs"],
+      "args": ["/path/to/chrome-agent/packages/mcp-server/bin/agent-machome-mcp.mjs"],
       "env": {
         "AGENT_MACHOME_CDP_ENDPOINT": "http://your-mac.example-tailnet.ts.net:9223",
         "AGENT_SSH_TARGET": "user@your-mac.example-tailnet.ts.net"

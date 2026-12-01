@@ -1,5 +1,7 @@
 # agent-machome
 
+代码仓库：[sukbearai/chrome-agent](https://github.com/sukbearai/chrome-agent)，包名统一为 `@agent-machome/*`。
+
 让云端 Agent（Grok Bot、Muse、Claude、Cursor 等）安全地使用你自己的 Mac、浏览器和服务器。所有连接都走你的 Tailscale 私有网，设备不对公网开放任何端口。
 
 这套工具来自一次完整的搭建复盘：把 Agent 的云端电脑和你的 Mac、VPS 连进同一个 tailnet，再分别打通浏览器、命令行、远程屏幕、编码代理回调和固定出口。每个包解决其中一步，可以单独使用。
@@ -31,8 +33,8 @@
 所有包都需要 Node.js 22+。在需要的机器上克隆一次即可：
 
 ```bash
-git clone https://github.com/sukbearai/agent-machome.git
-cd agent-machome
+git clone https://github.com/sukbearai/chrome-agent.git
+cd chrome-agent
 npm ci
 ```
 

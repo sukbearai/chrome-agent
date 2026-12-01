@@ -3,7 +3,7 @@
 Replace the placeholders before sending this task to your agent. Do not include credentials.
 
 ```text
-Use the repository https://github.com/sukbearai/agent-machome.
+Use the repository https://github.com/sukbearai/chrome-agent.
 Read README.md, AGENTS.md, and docs/agent-guide.md.
 
 The Mac host is already running. Do not run the host command on your machine.

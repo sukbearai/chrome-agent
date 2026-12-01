@@ -14,8 +14,8 @@
 在 Mac 上，以当前登录用户运行（不需要 sudo）：
 
 ```bash
-git clone https://github.com/sukbearai/agent-machome.git
-cd agent-machome
+git clone https://github.com/sukbearai/chrome-agent.git
+cd chrome-agent
 npm ci
 
 # 独立 Chrome

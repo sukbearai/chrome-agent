@@ -11,8 +11,8 @@ SOCKS 只监听回环地址，不修改系统代理。只支持 SSH 密钥登录
 ## 用法
 
 ```bash
-git clone https://github.com/sukbearai/agent-machome.git
-cd agent-machome
+git clone https://github.com/sukbearai/chrome-agent.git
+cd chrome-agent
 npm ci
 export EGRESS_VIA=user@your-vps.example-tailnet.ts.net
 export EGRESS_EXPECT_IP=203.0.113.7      # 可选：VPS 的公网 IP，不一致就视为失败

@@ -29,8 +29,8 @@ Mac 能访问的 Web 应用
 准备 Google Chrome、Node.js 22+ 和已登录的 Tailscale CLI。远程设备需要加入能够访问该 Mac 的 tailnet。
 
 ```bash
-git clone https://github.com/sukbearai/agent-machome.git
-cd agent-machome
+git clone https://github.com/sukbearai/chrome-agent.git
+cd chrome-agent
 npm ci
 node bin/cdp-kit.mjs host
 ```
