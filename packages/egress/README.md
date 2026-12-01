@@ -31,5 +31,5 @@ ALL_PROXY=socks5h://127.0.0.1:1080 some-tool ...
 ## 边界
 
 - 只负责隧道本身，不改系统代理、路由或防火墙，也不安装开机服务。开机后怎么触发 `ensure`，由 Agent 平台或你自己的脚本决定。
-- 不在 VPS 上安装任何东西。复盘里提到的在 VPS 上用 tmux 跑 `claude rc` 和 Yobiru，可以配合 `agent-ssh` 和 `callback-kit` 完成，本包不包含。
+- 不在 VPS 上安装任何东西。复盘里提到的在 VPS 上用 tmux 跑 `claude rc`（即 Claude Code 的 `claude remote-control`）和 Yobiru，可以配合 `agent-ssh` 和 `callback-kit` 完成，本包不包含。
 - 2 GB 内存这类小 VPS 只当出口用即可，不要装 Orca。

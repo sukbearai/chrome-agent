@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { discover, probe } from '@agent-machome/cdp-kit';
 import { labels, plistPath, services } from './config.mjs';
+import { routesAtPort } from '@agent-machome/cdp-kit/serve';
 import { isOwn, routeFor } from './expose.mjs';
 import { isLoaded } from './launchd.mjs';
 import { isLoopback, listeners, serveStatus, tailscaleStatus } from './system.mjs';
@@ -18,6 +19,12 @@ function hasFunnel(serve) {
     }
   })(serve);
   return found;
+}
+
+// True when any Serve route listens on, or forwards to, the VNC port.
+function vncPublished(serve, vncPort) {
+  if (routesAtPort(serve, vncPort).length) return true;
+  return JSON.stringify(serve).includes(`:${vncPort}"`);
 }
 
 async function exists(file) { try { await fs.access(file); return true; } catch { return false; } }
@@ -89,6 +96,12 @@ export async function doctor(config, dependencies) {
   const vnc = await listeners(config.vncPort, run);
   add(vnc.length ? result('screen-sharing', 'ok', `Screen Sharing listens on port ${config.vncPort}.`)
     : result('screen-sharing', 'warn', 'Screen Sharing is off: System Settings > General > Sharing > Screen Sharing.'));
+  if (serve && vncPublished(serve, config.vncPort)) {
+    add(result('vnc:exposure', 'fail', `A Serve route publishes VNC port ${config.vncPort}. Remove it; reach the screen through noVNC or an SSH tunnel instead.`));
+  } else if (vnc.some((item) => !isLoopback(item.address))) {
+    // macOS Screen Sharing always binds every interface, so tailnet peers can reach it directly.
+    add(result('vnc:exposure', 'warn', `Screen Sharing listens on ${vnc.find((item) => !isLoopback(item.address)).address}, so tailnet peers can reach VNC directly. Restrict port ${config.vncPort} with Tailscale grants or ACLs and never publish it with Serve.`));
+  }
   const novnc = add(await loopbackCheck('novnc:local', config.novncPort, run, { required: false, what: 'noVNC' }));
   if (serve && novnc.status === 'ok') {
     const route = routeFor(config, 'novnc');

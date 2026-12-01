@@ -50,7 +50,8 @@ npm ci
 ## 共同边界
 
 - 只在 tailnet 内开放服务。不启用 Funnel，不开公网端口，不自动修改 Tailscale ACL，从不运行 `tailscale serve reset`。
-- CDP、noVNC 没有独立密码，tailnet 内能访问这些端口的人都能控制浏览器和屏幕。请用测试账号，并在 Tailscale grants 或 ACL 中限制访问者。
+- CDP 没有独立密码，tailnet 内能访问它的人都能控制浏览器。websockify（noVNC）不另加密码，但 macOS 屏幕共享的 VNC 密码仍然有效。请用测试账号，访问权限主要靠 Tailscale grants 或 ACL 控制。
+- 远程屏幕在最后一个 VNC 连接断开时会自动重锁，不需要常驻 caffeinate，也不要改锁屏设置，详见 [mac-host](packages/mac-host/README.md#远程屏幕解锁自动重锁和-caffeinate)。
 - 密码和密钥只放在环境变量、密钥存储或权限为 600 的文件里，不写进源码、命令行参数、日志或聊天。
 - 只操作自己创建的进程、标签页、LaunchAgent 和 Serve 路由，不接管已有配置。
 - 一个浏览器同一时间只给一个 Agent 用。

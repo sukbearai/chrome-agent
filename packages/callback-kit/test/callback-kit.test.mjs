@@ -66,6 +66,10 @@ test('webhook transport posts JSON with a bearer token and reports HTTP errors',
   assert.equal(hook.received[0].headers.authorization, 'Bearer tok');
   assert.equal(hook.received[0].body.kind, 'stuck');
   assert.equal(hook.received[0].body.message, '[stuck] worker idle');
+  assert.equal(hook.received[0].body.source, os.hostname());
+  await notify(resolveNotifier({}, { CALLBACK_WEBHOOK_URL: hook.url, CALLBACK_SOURCE: 'mac-coordinator' }), 'notice', 'renamed');
+  assert.equal(hook.received[1].body.source, 'mac-coordinator');
+  assert.throws(() => resolveNotifier({}, { CALLBACK_WEBHOOK_URL: hook.url, CALLBACK_SOURCE: ' ' }), /CALLBACK_SOURCE/);
   const failing = await webhook(t, 500);
   await assert.rejects(notify({ type: 'webhook', url: failing.url }, 'notice', 'x'), /HTTP 500/);
 });

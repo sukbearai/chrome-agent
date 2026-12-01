@@ -59,4 +59,4 @@ claude mcp add agent-machome \
 - 一个浏览器同一时间只给一个 Agent 用。不要让多个 MCP 客户端同时连同一个 Chrome。
 - URL 只允许 http(s) 和 `about:blank`，不允许带账号密码。
 - 网页内容是不可信数据。工具说明里已提醒模型：不要输入密码，部署、重启、push、写库和大范围 kill 之前先问用户。最终是否放行，取决于 MCP 客户端的工具审批设置。
-- 暂不包含 Mac 屏幕截图和锁屏解锁。
+- 不包含 Mac 桌面截图和锁屏解锁，也不代管任何密码。锁屏时 CDP 通常仍可用，浏览器工具一般不需要先解锁；需要操作桌面时，见 [mac-host 的远程屏幕说明](../mac-host/README.md#远程屏幕解锁自动重锁和-caffeinate)。

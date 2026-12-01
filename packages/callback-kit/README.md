@@ -30,7 +30,7 @@ sh "$CALLBACK_YOBIRU_BIN" [--home "$CALLBACK_YOBIRU_HOME"] send "$CALLBACK_YOBIR
 
 `--kind notice` 表示收件方不需要回复。`--wake now` 只是请求，收件方的唤醒策略（`yobiru-wake`）可能会降级。发送成功只代表消息已被接收端保存，不代表对方已经醒来。按 Yobiru 0.7.26 之后的推荐配置，Grok Bot 的电脑不再运行接收端，发给 Grok Bot 的消息走 Friends 和托管唤醒。复盘里的做法是让 Mac 上的接收端把消息转给 Grok Bot 的 webhook 任务，两种都由 Yobiru 自己的配置决定，本工具只负责发送。
 
-webhook 收到的 JSON 形如 `{"kind":"done","message":"[done] ...","source":"<主机名>","time":"<ISO 时间>"}`。调试时加 `--dry-run`，只打印不发送。
+webhook 收到的 JSON 形如 `{"kind":"done","message":"[done] ...","source":"<主机名>","time":"<ISO 时间>"}`。`source` 默认是本机主机名，不想暴露主机名时用 `CALLBACK_SOURCE=<名字>` 覆盖。调试时加 `--dry-run`，只打印不发送。
 
 ## 用法
 

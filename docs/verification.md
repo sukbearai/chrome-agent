@@ -1,6 +1,6 @@
 # Verification record
 
-> 本记录只覆盖 `cdp-kit`。
+> 本记录主要覆盖 `cdp-kit`；末尾另有一节记录操作者在真实 Mac 上对屏幕共享行为的实测结论。
 
 This record distinguishes local test evidence from a remote Agent's acceptance run. No credentials, personal hostnames, browser identifiers, or browser profiles are included.
 
@@ -28,3 +28,15 @@ Run `npm ci` and `npm test` to reproduce. GitHub Actions is configured to run th
 ## Remote handoff check
 
 From the actual Grok Bot, Muse, or other authorized remote environment, run `probe` against the supplied endpoint, then run the Playwright example against an authorized test URL. Confirm the observed title, permitted interaction, and screenshot. This last boundary remains the caller's acceptance step until that environment has been tested.
+
+## Screen Sharing relock behavior, operator-reported, 2026-12-01
+
+The operator tested VNC unlock on a real Mac with Screen Sharing and noVNC. This section records their findings; it was not reproduced by the automated tests.
+
+- After an unlock over VNC, disconnecting the last VNC client made `ScreensharingAgent` call `SACLockScreenImmediate`, which locked the screen immediately. `caffeinate` and the screen-lock delay had no effect on this.
+- Keeping one VNC connection open (noVNC in a browser, or a local `vncdo` connection to `127.0.0.1::5900`) kept the desktop unlocked.
+- On power the Mac did not sleep with default settings, so a resident `caffeinate` was not needed.
+
+From these findings the operator recommends `caffeinate -u -t 5` to wake the display on demand, a temporary `caffeinate -d -u` only for long unattended desktop sessions, and unlocking only when a task needs the desktop, since CDP usually keeps working while the screen is locked.
+
+No password, hostname or screenshot from that test is stored here.

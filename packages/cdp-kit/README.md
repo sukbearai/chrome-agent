@@ -45,9 +45,9 @@ node bin/cdp-kit.mjs host
 node bin/cdp-kit.mjs host --cdp-port 9324 --tailnet-port 9323
 ```
 
-默认资料目录为 `~/Library/Application Support/agent-machome/chrome`。不会复用日常 Chrome，也不会接管已有的其他浏览器资料目录。停止后保留专用资料目录，便于保留授权账号的登录状态。
+默认资料目录为 `~/Library/Application Support/chrome-agent/chrome`（`mac-host` 用的是另一个目录 `~/Library/Application Support/agent-machome/chrome-resident`）。不会复用日常 Chrome，也不会接管已有的其他浏览器资料目录。停止后保留专用资料目录，便于保留授权账号的登录状态。
 
-Mac 需要保持联网、唤醒。没有安装开机自启，也不会自动更改睡眠设置。
+Mac 需要保持联网、唤醒。`cdp-kit host` 不安装开机自启，也不会更改睡眠设置；需要常驻请用 `mac-host`。插电时默认不会睡眠，不需要常驻 caffeinate。锁屏时 CDP 通常仍可用，解锁和屏幕保持说明见 [mac-host](../mac-host/README.md#远程屏幕解锁自动重锁和-caffeinate)。
 
 ## 在远程 Agent 环境中连接
 

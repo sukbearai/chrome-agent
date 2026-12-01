@@ -14,25 +14,30 @@ export const kinds = ['notice', 'done', 'failed', 'stuck'];
 export function resolveNotifier(options = {}, env = process.env) {
   const webhook = options.webhook ?? env.CALLBACK_WEBHOOK_URL;
   const dest = options.dest ?? env.CALLBACK_YOBIRU_DEST;
-  if (options.dryRun) return { type: 'stdout' };
+  // The sender name shown to the recipient; defaults to this machine's hostname.
+  const source = options.source ?? env.CALLBACK_SOURCE;
+  if (source !== undefined && (!source.trim() || source.length > 100)) throw new Error('CALLBACK_SOURCE must be 1-100 characters.');
+  const named = (notifier) => (source ? { ...notifier, source } : notifier);
+  if (options.dryRun) return named({ type: 'stdout' });
   if (webhook && dest) throw new Error('Choose one transport: a webhook URL or a Yobiru destination, not both.');
   if (webhook) {
     let url;
     try { url = new URL(webhook); } catch { throw new Error('Webhook URL is invalid.'); }
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error('Webhook must be http(s) without credentials in the URL; put a token in CALLBACK_WEBHOOK_TOKEN.');
-    return { type: 'webhook', url: url.href, token: env.CALLBACK_WEBHOOK_TOKEN || undefined };
+    return named({ type: 'webhook', url: url.href, token: env.CALLBACK_WEBHOOK_TOKEN || undefined });
   }
   if (dest) {
     if (!/^[A-Za-z0-9._@:/-]+$/.test(dest) || dest.startsWith('-')) throw new Error('Yobiru destination looks invalid.');
     const bin = options.yobiru ?? env.CALLBACK_YOBIRU_BIN ?? 'yobiru';
     const home = options.yobiruHome ?? env.CALLBACK_YOBIRU_HOME;
     if (home !== undefined && (!home || home.startsWith('-'))) throw new Error('Yobiru home must be a directory path.');
-    return { type: 'yobiru', dest, bin, ...(home ? { home } : {}) };
+    return named({ type: 'yobiru', dest, bin, ...(home ? { home } : {}) });
   }
   throw new Error('No transport. Set CALLBACK_YOBIRU_DEST (e.g. <mac>/grok) or CALLBACK_WEBHOOK_URL, or pass --dry-run.');
 }
 
 export function formatMessage(kind, message, source = os.hostname()) {
+  source ||= os.hostname();
   if (!kinds.includes(kind)) throw new Error(`kind must be one of ${kinds.join(', ')}.`);
   const text = String(message ?? '').trim();
   if (!text) throw new Error('Message is empty.');
@@ -43,7 +48,7 @@ export function formatMessage(kind, message, source = os.hostname()) {
 }
 
 export async function notify(notifier, kind, message, { run = execute, fetchImpl = fetch, log = console.log } = {}) {
-  const payload = formatMessage(kind, message);
+  const payload = formatMessage(kind, message, notifier.source);
   if (notifier.type === 'stdout') { log(JSON.stringify(payload)); return payload; }
   if (notifier.type === 'yobiru') {
     // --wake now matters: Yobiru's default is batch (about 80 seconds). The receiver's wake policy

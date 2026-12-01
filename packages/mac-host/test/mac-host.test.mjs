@@ -167,7 +167,9 @@ test('doctor passes a healthy Mac and fails on Funnel or a public CDP listener',
   const probed = [];
   const healthy = await doctor(config, deps(f.run, { platform: 'darwin',
     discoverCdp: async () => ({ browser: 'Chrome/Test' }), probeCdp: async (endpoint) => { probed.push(endpoint); } }));
-  assert.deepEqual(healthy.counts, { ok: 12, warn: 0, fail: 0, skip: 0 }, formatReport(healthy));
+  assert.deepEqual(healthy.counts, { ok: 12, warn: 1, fail: 0, skip: 0 }, formatReport(healthy));
+  assert.equal(healthy.ok, true);
+  assert.match(healthy.checks.find((check) => check.id === 'vnc:exposure').detail, /tailnet peers can reach VNC directly/);
   assert.deepEqual(probed, ['http://mac.example.ts.net:9223']);
 
   f.mac.serve.AllowFunnel = { 'mac.example.ts.net:443': true };
@@ -176,6 +178,10 @@ test('doctor passes a healthy Mac and fails on Funnel or a public CDP listener',
   assert.equal(broken.ok, false);
   const failed = broken.checks.filter((check) => check.status === 'fail').map((check) => check.id);
   assert.deepEqual(failed, ['funnel', 'cdp:local']);
+
+  f.mac.serve.TCP[5900] = { TCPForward: '127.0.0.1:5900' };
+  const published = await doctor(config, deps(f.run, { platform: 'darwin' }));
+  assert.equal(published.checks.find((check) => check.id === 'vnc:exposure').status, 'fail');
 });
 
 test('doctor refuses to run off macOS', async () => {

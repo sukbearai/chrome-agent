@@ -18,6 +18,8 @@ Transport (choose one):
                        CALLBACK_YOBIRU_HOME=<data home> (optional)
   --webhook URL        or CALLBACK_WEBHOOK_URL   POST JSON; bearer token from CALLBACK_WEBHOOK_TOKEN
   --dry-run            print the JSON payload instead of sending
+
+CALLBACK_SOURCE=<name> sets the sender name in messages (default: this machine's hostname).
 `;
 
 function regex(value, name) {
