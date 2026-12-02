@@ -220,7 +220,8 @@ test('rsync upload resumes from <remote>.part and replaces the target only after
   const calls = await w.calls();
   const transfer = calls.find((call) => call.command.includes('rsync --server'));
   assert.ok(transfer.args.includes('ControlPath=none'));
-  assert.equal(transfer.user, 'me');
+  // GNU rsync passes `-l me host`, macOS rsync passes `me@host`; either way the user arrives.
+  assert.ok(transfer.user === 'me' || transfer.target === 'me@mac.example.ts.net', JSON.stringify(transfer));
   assert.ok(!calls.some((call) => call.command.includes('cat >')), 'rsync replaces the stream, never appends');
 });
 
