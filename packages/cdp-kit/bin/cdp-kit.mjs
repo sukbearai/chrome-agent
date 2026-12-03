@@ -4,12 +4,12 @@ import { runHost } from '../src/host.mjs';
 import { discover, probe } from '../src/connect.mjs';
 
 const help = `Usage:
-  cdp-kit host [--cdp-port 9224] [--tailnet-port 9223] [--profile PATH] [--url URL]
+  cdp-kit host [--cdp-port 9224] [--tailnet-port 9223] [--profile PATH] [--chrome-path FILE] [--url URL]
   cdp-kit probe http://HOST:9223
   cdp-kit endpoint http://HOST:9223
 
-host runs in the foreground on macOS. Ctrl+C removes its matching Serve route
-and stops only its own Chrome child. Choose a new, dedicated profile directory.
+host runs in the foreground on macOS and Windows. Ctrl+C removes its matching
+Serve route and stops its own Chrome. Choose a new, dedicated profile directory.
 probe verifies Browser.getVersion; endpoint prints a rewritten browser WS URL.
 All tailnet peers allowed by your Tailscale policy can control this browser.
 No Funnel or access-policy changes are made.
@@ -21,6 +21,7 @@ async function main() {
   if (command === 'host') {
     const { values, positionals } = parseArgs({ args, options: {
       'cdp-port': { type: 'string' }, 'tailnet-port': { type: 'string' },
+      'chrome-path': { type: 'string' },
       profile: { type: 'string' }, url: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     }, allowPositionals: true });
     if (values.help) { console.log(help); return; }
@@ -33,6 +34,7 @@ async function main() {
       }
     }
     for (const key of ['profile', 'url']) if (values[key] !== undefined) options[key] = values[key];
+    if (values['chrome-path'] !== undefined) options.chromePath = values['chrome-path'];
     const controller = new AbortController();
     const stop = () => controller.abort();
     process.on('SIGINT', stop); process.on('SIGTERM', stop);

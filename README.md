@@ -19,7 +19,7 @@
 
 | 包 | 在哪里运行 | 用途 |
 | --- | --- | --- |
-| [`cdp-kit`](packages/cdp-kit) | Mac / Agent | 前台启动独立 Chrome，经 Tailscale 暴露 CDP；远程探测和连接 |
+| [`cdp-kit`](packages/cdp-kit) | macOS、Windows / Agent | 主机前台启动独立 Chrome，经 Tailscale 发布 CDP，供 Agent 探测和连接 |
 | [`mac-host`](packages/mac-host) | Mac | 用 launchd 常驻独立 Chrome 和 noVNC，只发布到 tailnet；`doctor` 一键自检 |
 | [`agent-ssh`](packages/agent-ssh) | Agent | 无人值守 SSH：执行命令、带校验的上传下载、跳板机、从环境变量读密码 |
 | [`mcp-server`](packages/mcp-server) | Agent | MCP Server：把浏览器和 SSH 包装成工具，Claude、Cursor 等 MCP 客户端直接使用 |
@@ -38,7 +38,7 @@ cd chrome-agent
 npm ci
 ```
 
-- 只想让 Agent 临时用一下 Mac 上的浏览器：在 Mac 上运行 `node bin/cdp-kit.mjs host`，见 [cdp-kit](packages/cdp-kit/README.md)。
+- 临时使用 macOS 或 Windows 上的浏览器，在主机运行 `node bin/cdp-kit.mjs host`。Windows 默认把资料存到 `%LOCALAPPDATA%\chrome-agent\chrome`，自定义 Chrome 安装位置可用 `--chrome-path` 指定。见 [cdp-kit](packages/cdp-kit/README.md)。
 - 想让浏览器和远程屏幕长期在线：在 Mac 上按 [mac-host](packages/mac-host/README.md) 安装，然后运行 `doctor` 自检。
 - 让 Agent 在 Mac 上执行命令、传文件：在 Agent 端用 [agent-ssh](packages/agent-ssh/README.md)。
 - 用 Claude、Cursor 等 MCP 客户端：配置 [mcp-server](packages/mcp-server/README.md)。
@@ -64,6 +64,6 @@ npm ci
 npm test
 ```
 
-`npm test` 依次运行每个包的测试。只测一个包时用 `npm test -w @agent-machome/<包名>`。mcp-server 的测试会驱动真实的无头 Chromium，需要先运行 `npx playwright install chromium`。
+`npm test` 依次运行每个包的测试。只测一个包时用 `npm test -w @agent-machome/<包名>`。Windows 上运行 `npm test -w @agent-machome/cdp-kit` 即可。mcp-server 的测试会驱动真实的无头 Chromium，需要先运行 `npx playwright install chromium`。
 
-cdp-kit 在真实 Mac 和 tailnet 上的验证记录见 [验证记录](docs/verification.md)，设计选择见 [架构说明](docs/design.md)。其他包目前只有自动化测试，尚未在真实环境中验收，各自的 README 写明了未验证的部分。
+cdp-kit 在 macOS 和 Windows 主机上的 tailnet 实测见 [验证记录](docs/verification.md)，设计选择见 [架构说明](docs/design.md)。其他包目前只有自动化测试，尚未在真实环境中验收，各自的 README 写明了未验证的部分。

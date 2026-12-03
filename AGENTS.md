@@ -9,7 +9,7 @@ agent-machome lets an authorized remote agent use the owner's Mac, browser and s
 - The rules below about one Agent per browser apply to `cdp-kit` and anything that drives its browser. A new package states its own scope in its README before it adds code; see `docs/roadmap.md`.
 - Use one Agent per browser instance. Do not add multi-Agent allocation, browser pools, or concurrent control unless the user changes this scope explicitly.
 - Keep personal hostnames, private IP addresses, credentials, cookies, screenshots, browser profiles, logs, and runtime state out of Git.
-- Host commands run on the Mac. Remote clients use `probe`, `endpoint`, or the Playwright example. Do not run `host` on a remote Linux bot expecting a Mac browser to appear.
+- Run `cdp-kit host` on the macOS or Windows machine that runs Chrome. Remote clients, including Linux bots, use `probe`, `endpoint`, or the Playwright example.
 - Use the shared discovery helper. Both HTTP discovery and WebSocket upgrade require `Host: localhost`; do not replace it with Node's built-in fetch or WebSocket without verifying equivalent behavior.
 - Discover the WebSocket URL on every connection. Never persist its browser identifier.
 - Open a fresh tab for the requested task. Close only tabs created by this task. Do not send `Browser.close` or clear browser data.

@@ -4,7 +4,9 @@ import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 
 // Kept as "chrome-agent" after the repository was renamed, so existing profiles and locks stay valid.
-export const supportDirectory = path.join(os.homedir(), 'Library/Application Support/chrome-agent');
+const macSupport = path.join(os.homedir(), 'Library/Application Support');
+const localAppData = (env) => env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+export const supportDirectory = path.join(process.platform === 'win32' ? localAppData(process.env) : macSupport, 'chrome-agent');
 const markerName = '.chrome-agent.json';
 
 export async function acquireLock(directory) {
@@ -30,14 +32,38 @@ export async function acquireLock(directory) {
   };
 }
 
-export async function prepareProfile(directory) {
-  const parent = await fs.realpath(path.dirname(directory));
-  const canonical = path.join(parent, path.basename(directory));
-  const normalChrome = path.join(os.homedir(), 'Library/Application Support/Google/Chrome').toLowerCase();
-  const chromium = path.join(os.homedir(), 'Library/Application Support/Chromium').toLowerCase();
-  if ([normalChrome, chromium].some((root) => canonical.toLowerCase() === root || canonical.toLowerCase().startsWith(root + path.sep))) {
+function refuseNormalProfile(directory, roots) {
+  const candidate = directory.toLowerCase();
+  if (roots.some((root) => candidate === root.toLowerCase() || candidate.startsWith(root.toLowerCase() + path.sep))) {
     throw new Error('The normal Chrome/Chromium user-data directory cannot be used. Choose a new dedicated profile.');
   }
+}
+
+async function resolveExistingParent(directory) {
+  try { return await fs.realpath(directory); }
+  catch (error) {
+    const parent = path.dirname(directory);
+    if (error.code !== 'ENOENT' || parent === directory) throw error;
+    return path.join(await resolveExistingParent(parent), path.basename(directory));
+  }
+}
+
+export async function assertWindowsProfile(directory, env) {
+  const local = localAppData(env);
+  const roots = ['Chrome', 'Chrome Beta', 'Chrome Dev', 'Chrome SxS', 'Chrome for Testing']
+    .map((channel) => path.join(local, 'Google', channel, 'User Data'));
+  roots.push(path.join(local, 'Chromium', 'User Data'));
+  refuseNormalProfile(directory, roots);
+  // A junction can lead into a daily profile even when the requested subdirectory is new.
+  const [resolved, ...normal] = await Promise.all([directory, ...roots].map(resolveExistingParent));
+  refuseNormalProfile(resolved, normal);
+}
+
+export async function prepareProfile(directory, { platform = process.platform, env = process.env } = {}) {
+  const parent = await fs.realpath(path.dirname(directory));
+  const canonical = path.join(parent, path.basename(directory));
+  if (platform === 'win32') await assertWindowsProfile(canonical, env);
+  else refuseNormalProfile(canonical, [path.join(macSupport, 'Google', 'Chrome'), path.join(macSupport, 'Chromium')]);
   let stat;
   try { stat = await fs.lstat(directory); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -51,7 +77,9 @@ export async function prepareProfile(directory) {
     let marker;
     try { marker = JSON.parse(await fs.readFile(path.join(directory, markerName), 'utf8')); }
     catch { throw new Error(`Refusing existing unmarked profile: ${directory}. Use a new empty directory; existing Chrome profiles are never adopted.`); }
-    if (marker.kit !== 'chrome-agent' || marker.version !== 1 || marker.path !== canonical) {
+    const samePath = platform === 'win32' && typeof marker.path === 'string' ?
+      marker.path.toLowerCase() === canonical.toLowerCase() : marker.path === canonical;
+    if (marker.kit !== 'chrome-agent' || marker.version !== 1 || !samePath) {
       throw new Error('Profile marker does not match this kit and directory. Use a new dedicated profile.');
     }
   }
